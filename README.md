@@ -19,30 +19,36 @@ pip install -e ".[dev]"
 ```bash
 animal-id path/to/clip.wav
 animal-id path/to/clip.mp3 --json
+python -m animal_id path/to/clip.wav
 animal-id --list-animals
 ```
 
 Example:
 
 ```
-Animal: dog
-Confidence: 61%
-Evidence: Bark
-Top AudioSet labels: Bark 61%, Dog 22%, Animal 10%
+Dog (91%)
+
+Ranked animals:
+  Dog                  91.0%    (Bark 91%, Dog 72%)
+
+Raw AudioSet labels:
+  Bark                                        91.0%
+  Dog                                         72.0%
+  Animal                                      40.0%
 ```
 
-Exit codes: `0` animal found, `3` no animal, `2` bad args / missing file, `1` runtime error.
+Exit codes: `0` animal found, `1` no animal / runtime error, `2` bad args or missing file.
 
 ## Local upload page
 
 ```bash
 pip install -e ".[ui]"
-animal-id --ui
+animal-id --serve
 ```
 
 ## DGX / GPU
 
-The CLI uses CUDA automatically when PyTorch can see a GPU.
+The classifier uses CUDA automatically when PyTorch can see a GPU.
 
 ```bash
 # Use the DGX CUDA wheel that matches the box, then:
@@ -50,28 +56,29 @@ pip install -e .
 animal-id --device cuda /data/recordings/cow.wav
 ```
 
-`--device auto` (default) picks CUDA if available, otherwise CPU. The model is small enough that CPU is fine for occasional files; GPU helps if you batch many clips.
+`--device cuda` forces the GPU; omit it for auto (CUDA if available, else CPU). The model is small enough that CPU is fine for occasional files; GPU helps if you batch many clips.
 
 ## What it can name
 
-dog, cat, horse, cow, pig, goat, sheep, chicken, turkey, duck, goose, bird, pigeon, crow, owl, frog, snake, whale, rodent, cricket, mosquito, fly, bee or wasp, lion or tiger, wolf or dog.
+Dog, Cat, Horse, Cow, Pig, Goat, Sheep, Donkey, Chicken, Turkey, Duck, Goose, Pigeon, Crow, Owl, Seagull, Bird, Lion / tiger, Wolf / wild canid, Mouse, Rodent, Cricket, Mosquito, Fly, Bee / wasp, Insect, Frog, Snake, Whale.
 
-AudioSet also has generic parents (`Animal`, `Livestock`, …). If the model is sure it heard an animal but not which one, the report says `unknown animal`.
+AudioSet also has generic parents (`Animal`, `Livestock`, …). If the model is sure it heard an animal but not which one, the report says `Animal (unspecified)`.
 
 ## Limits
 
 - Trained on YouTube-style 10-second clips, not studio field recordings.
-- Long files are split into overlapping 10-second windows; the strongest label per window wins.
+- Long files are split into overlapping 10-second windows; the strongest score per label across windows wins.
+- AudioSet is multi-label (sigmoid), so Bark and Dog can both be high at once — they roll up to Dog.
 - Shared sounds can collide (`Honk` is goose here; a car horn is a different AudioSet class).
 - Fine-grained species ID needs a different model and labeled data.
 
 ## Python API
 
 ```python
-from animal_sound_identifier import identify_file
+from animal_id import identify_file
 
 result = identify_file("meow.wav")
-print(result.animal, result.confidence, result.detected)
+print(result.animal, result.confidence, result.message)
 ```
 
 ## Tests

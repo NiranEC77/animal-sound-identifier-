@@ -1,0 +1,6 @@
+# Convenience pin list. Prefer: pip install -e ".[dev]"
+# Install torch for your platform first (CPU wheel or DGX CUDA wheel).
+numpy>=1.24
+soundfile>=0.12
+torch>=2.1
+transformers>=4.40

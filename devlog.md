@@ -13,3 +13,5 @@ The interesting bit is not the net, it is the ontology collapse. AudioSet says "
 I kept the decision logic pure (scores in, identification out) so tests do not need CUDA or a 350 MB download. The cloud box here has no torch yet; the suite is written to pass without it. Real weights get exercised on the DGX.
 
 What this will not do: tell a sparrow from a finch. If that is the next ask, BirdNET (or a fine-tune on our own clips) is the swap, not a bigger AST.
+
+I briefly started a second package under `src/animal_sound_identifier` while the `animal_id` layout was landing. Two CLIs is not simple. Deleted the duplicate, pointed pytest at the repo root, and kept `animal_id` as the one throat to choke. Classifier uses sigmoid (AudioSet is multi-label), which is the right call — my first pipeline draft would have softmaxed 527 classes and under-counted co-occurring Bark+Dog.
