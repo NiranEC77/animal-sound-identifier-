@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "animal-sound-identifier"
+version = "0.1.0"
+description = "Drop in an audio file and identify the animal that made the sound."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Insight Out Digital" }]
+dependencies = [
+  "numpy>=1.24",
+  "soundfile>=0.12",
+  "torch>=2.1",
+  "transformers>=4.40",
+]
+
+[project.optional-dependencies]
+ui = ["gradio>=4.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+animal-id = "animal_id.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["animal_id*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

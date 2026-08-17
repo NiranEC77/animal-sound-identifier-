@@ -1,0 +1,9 @@
+# Changelog
+
+## 2026-08-17
+
+- **package** — added `animal-sound-identifier` CLI (`animal-id`) and Python API `identify_file()` wrapping MIT AST AudioSet (`MIT/ast-finetuned-audioset-10-10-0.4593`); CUDA auto-detect for DGX.
+- **labels** — mapped AudioSet animal events onto canonical names (dog, cat, cow, …); generic parents report `unknown animal`.
+- **audio** — ffmpeg decode to 16 kHz mono with soundfile fallback; 10 s overlapping windows on long clips.
+- **ui** — optional Gradio upload page via `animal-id --ui`.
+- **tests** — pytest for label map, score aggregation, chunking, CLI JSON; fake classifier, no weight download.
