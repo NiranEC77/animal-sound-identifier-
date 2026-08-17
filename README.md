@@ -33,12 +33,36 @@ Top AudioSet labels: Bark 61%, Dog 22%, Animal 10%
 
 Exit codes: `0` animal found, `3` no animal, `2` bad args / missing file, `1` runtime error.
 
-## Local upload page
+## Remote UI
+
+Run this on the DGX (or any box with the model). Open the page from a laptop, phone, or another machine.
 
 ```bash
 pip install -e ".[ui]"
-animal-id --ui
+animal-id --serve
 ```
+
+It binds `0.0.0.0:8080` and prints the LAN address. Then:
+
+- **Same network:** open `http://<dgx-ip>:8080`
+- **Not on that network:** tunnel it:
+
+```bash
+ssh -L 8080:127.0.0.1:8080 USER@DGX_HOST
+```
+
+and open `http://127.0.0.1:8080` on your machine.
+
+The page accepts a file drop, a file picker, or a microphone recording from the browser. There is also `POST /api/identify` (multipart field `file`) if you want to curl it.
+
+Optional shared secret so the port is not open to the whole LAN:
+
+```bash
+animal-id --serve --token pick-a-secret
+# or:  export ANIMAL_ID_TOKEN=pick-a-secret
+```
+
+`--host`, `--port`, and `--ui` (alias of `--serve`) work as expected.
 
 ## DGX / GPU
 
@@ -68,10 +92,10 @@ AudioSet also has generic parents (`Animal`, `Livestock`, …). If the model is 
 ## Python API
 
 ```python
-from animal_sound_identifier import identify_file
+from animal_id import identify_file
 
 result = identify_file("meow.wav")
-print(result.animal, result.confidence, result.detected)
+print(result.animal, result.confidence)
 ```
 
 ## Tests

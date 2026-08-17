@@ -35,8 +35,24 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Hugging Face model id (default: MIT AudioSet AST)",
     )
-    parser.add_argument("--serve", action="store_true", help="Open a local upload UI")
-    parser.add_argument("--port", type=int, default=7860, help="Port for --serve")
+    parser.add_argument(
+        "--serve",
+        "--ui",
+        action="store_true",
+        dest="serve",
+        help="Serve a small web UI (reachable from another machine)",
+    )
+    parser.add_argument(
+        "--host",
+        default="0.0.0.0",
+        help="Bind address for --serve (default 0.0.0.0, all interfaces)",
+    )
+    parser.add_argument("--port", type=int, default=8080, help="Port for --serve")
+    parser.add_argument(
+        "--token",
+        default=None,
+        help="Optional shared secret for the remote UI (or set ANIMAL_ID_TOKEN)",
+    )
     parser.add_argument(
         "--list-animals",
         action="store_true",
@@ -57,7 +73,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.serve:
         from animal_id.app import launch
 
-        launch(port=args.port, device=args.device, model_id=args.model)
+        launch(
+            host=args.host,
+            port=args.port,
+            device=args.device,
+            model_id=args.model,
+            token=args.token,
+            threshold=args.threshold,
+            top_k=args.top,
+        )
         return 0
 
     if not args.audio:

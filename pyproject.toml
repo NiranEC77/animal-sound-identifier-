@@ -18,8 +18,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-ui = ["gradio>=4.0"]
-dev = ["pytest>=8.0"]
+ui = ["fastapi>=0.110", "uvicorn[standard]>=0.27", "python-multipart>=0.0.9"]
+dev = ["pytest>=8.0", "httpx>=0.27"]
 
 [project.scripts]
 animal-id = "animal_id.cli:main"
@@ -27,7 +27,9 @@ animal-id = "animal_id.cli:main"
 [tool.setuptools.packages.find]
 include = ["animal_id*"]
 
+[tool.setuptools.package-data]
+animal_id = ["static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
 addopts = "-q"
