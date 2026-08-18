@@ -17,3 +17,7 @@ What this will not do: tell a sparrow from a finch. If that is the next ask, Bir
 ## 2026-08-17 — Remote UI
 
 Captain wanted a small UI to do it from another machine, not only a CLI on the DGX. Gradio would have worked, but it is a heavy dependency and an awkward remote story. Replaced it with a single FastAPI page: bind `0.0.0.0`, drop a file or record in the browser, JSON at `POST /api/identify`. SSH tunnel documented for when the DGX is not on the same LAN. Optional shared token so we do not leave an identifier open on the lab network.
+
+## 2026-08-17 — spark1 PEP 668
+
+Captain ran `pip install -e '.[ui]'` from `~` on spark1. Two misses: Debian/Ubuntu marks system Python as externally managed, and that command has to run inside the clone. `animal-id` then was "command not found" because nothing installed. Added `scripts/serve.sh` so the DGX path is: cd to the repo, run the script, get a venv (and reuse CUDA torch if the box already has it).

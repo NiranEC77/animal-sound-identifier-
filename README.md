@@ -35,14 +35,15 @@ Exit codes: `0` animal found, `3` no animal, `2` bad args / missing file, `1` ru
 
 ## Remote UI
 
-Run this on the DGX (or any box with the model). Open the page from a laptop, phone, or another machine.
+Run this **from the repo directory** on the DGX (spark1, etc.). Ubuntu blocks `pip install` into system Python (PEP 668) — use the venv script, not bare `pip`.
 
 ```bash
-pip install -e ".[ui]"
-animal-id --serve
+cd /path/to/animal-sound-identifier   # the clone, not ~
+chmod +x scripts/serve.sh             # once
+./scripts/serve.sh
 ```
 
-It binds `0.0.0.0:8080` and prints the LAN address. Then:
+First run creates `.venv`, installs the UI extra there, then serves. It binds `0.0.0.0:8080` and prints the LAN address. Then:
 
 - **Same network:** open `http://<dgx-ip>:8080`
 - **Not on that network:** tunnel it:
@@ -62,7 +63,14 @@ animal-id --serve --token pick-a-secret
 # or:  export ANIMAL_ID_TOKEN=pick-a-secret
 ```
 
-`--host`, `--port`, and `--ui` (alias of `--serve`) work as expected.
+`--host`, `--port`, and `--ui` (alias of `--serve`) work as expected. Extra flags go on the script: `./scripts/serve.sh --token pick-a-secret`.
+
+To run the CLI by hand after the venv exists:
+
+```bash
+source .venv/bin/activate
+animal-id --serve
+```
 
 ## DGX / GPU
 
