@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create a venv if needed, install the UI extra, serve on 0.0.0.0:8080.
+# Create a venv if needed, install the UI extra, serve on 0.0.0.0:8765.
 # Do not use system pip — Ubuntu/Debian (including DGX Spark) blocks that (PEP 668).
 set -euo pipefail
 

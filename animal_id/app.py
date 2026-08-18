@@ -25,7 +25,7 @@ except ImportError:  # pragma: no cover - exercised via SystemExit in create_app
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 DEFAULT_HOST = "0.0.0.0"
-DEFAULT_PORT = 8080
+DEFAULT_PORT = 8765
 
 
 def create_app(

@@ -47,7 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="0.0.0.0",
         help="Bind address for --serve (default 0.0.0.0, all interfaces)",
     )
-    parser.add_argument("--port", type=int, default=8080, help="Port for --serve")
+    parser.add_argument("--port", type=int, default=8765, help="Port for --serve (default 8765; 8080 is often Open WebUI)")
     parser.add_argument(
         "--token",
         default=None,

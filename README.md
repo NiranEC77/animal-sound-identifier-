@@ -44,16 +44,18 @@ cd ~/code/animal-sound-identifier
 ./scripts/serve.sh
 ```
 
-First run creates `.venv`, installs the UI extra there, then serves. It binds `0.0.0.0:8080` and prints the LAN address. Then:
+First run creates `.venv`, installs the UI extra there, then serves. It binds **port 8765** (not 8080 — that is often Open WebUI on this lab). Then:
 
-- **Same network:** open `http://<dgx-ip>:8080`
+- **Same network:** open `http://<spark1-ip>:8765`
 - **Not on that network:** tunnel it:
 
 ```bash
-ssh -L 8080:127.0.0.1:8080 USER@DGX_HOST
+ssh -L 8765:127.0.0.1:8765 niranec@spark1
 ```
 
-and open `http://127.0.0.1:8080` on your machine.
+and open `http://127.0.0.1:8765` on your laptop.
+
+The page title is **Which animal was that?** If you see an Open WebUI login, you are on the wrong port.
 
 The page accepts a file drop, a file picker, or a microphone recording from the browser. There is also `POST /api/identify` (multipart field `file`) if you want to curl it.
 

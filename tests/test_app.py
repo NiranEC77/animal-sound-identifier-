@@ -69,3 +69,4 @@ def test_cli_serve_flags():
     assert args.port == 9090
     assert args.token == "x"
     assert parser.parse_args(["--ui"]).serve is True
+    assert parser.parse_args(["--serve"]).port == 8765
