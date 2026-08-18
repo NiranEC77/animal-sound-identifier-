@@ -33,13 +33,14 @@ Top AudioSet labels: Bark 61%, Dog 22%, Animal 10%
 
 Exit codes: `0` animal found, `3` no animal, `2` bad args / missing file, `1` runtime error.
 
-## Remote UI
+## Remote UI (spark1 / DGX)
 
-Run this **from the repo directory** on the DGX (spark1, etc.). Ubuntu blocks `pip install` into system Python (PEP 668) — use the venv script, not bare `pip`.
+Ubuntu blocks system `pip`. Clone the repo first — there is no `/path/to/...` folder.
 
 ```bash
-cd /path/to/animal-sound-identifier   # the clone, not ~
-chmod +x scripts/serve.sh             # once
+mkdir -p ~/code
+git clone -b cursor/animal-sound-identifier-9a82 https://github.com/NiranEC77/animal-sound-identifier-.git ~/code/animal-sound-identifier
+cd ~/code/animal-sound-identifier
 ./scripts/serve.sh
 ```
 
