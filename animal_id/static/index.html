@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animal sound</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --paper: #f4efe4;
+      --card: #fffaf1;
+      --line: #d8cfc0;
+      --accent: #2f6f4e;
+      --accent-2: #c45c26;
+      --muted: #6f675c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+    body {
+      font: 16px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      min-height: 100vh;
+    }
+    main {
+      max-width: 36rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 { font-size: 1.85rem; font-weight: 600; margin: 0 0 0.35rem; letter-spacing: -0.02em; }
+    .lede { color: var(--muted); margin: 0 0 1.75rem; }
+    .drop {
+      border: 1.5px dashed var(--line);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.6rem 1.2rem;
+      text-align: center;
+    }
+    .drop.hot { border-color: var(--accent); background: #f3f7f2; }
+    .drop p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.95rem; }
+    .row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 1.1rem; }
+    button, .file-btn {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      border-radius: 999px;
+      padding: 0.55rem 1.05rem;
+      background: var(--ink);
+      color: var(--paper);
+    }
+    button.ghost, .file-btn {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    input[type="file"] { display: none; }
+    .token {
+      margin: 1rem 0 0;
+      display: none;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .token.visible { display: flex; }
+    .token input {
+      flex: 1;
+      font: inherit;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+    }
+    #status { min-height: 1.4rem; margin: 1rem 0 0; color: var(--muted); }
+    #result { margin-top: 1.4rem; }
+    .animal {
+      font-size: 2.4rem;
+      line-height: 1.1;
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+    .conf { color: var(--accent); font-size: 1.05rem; margin: 0.35rem 0 1rem; }
+    .none .animal { color: var(--accent-2); font-size: 1.5rem; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.35rem 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+    .bar {
+      height: 4px;
+      background: var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 0.2rem 0 0.8rem;
+    }
+    .bar > span { display: block; height: 100%; background: var(--accent); }
+    footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Which animal was that?</h1>
+    <p class="lede">Drop a recording, or record from this machine. The model runs on the box you opened this page from.</p>
+
+    <div class="drop" id="drop">
+      <strong>Drop a wav / mp3 / m4a here</strong>
+      <p>or pick a file · or hold the mic for a few seconds</p>
+      <div class="row">
+        <label class="file-btn">Choose file<input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm"></label>
+        <button type="button" id="mic">Record</button>
+      </div>
+    </div>
+
+    <div class="token" id="token-row">
+      <input id="token" type="password" autocomplete="off" placeholder="Access token">
+    </div>
+    <p id="status"></p>
+    <div id="result"></div>
+    <footer>AudioSet labels, not species. A bark is a dog; a robin is just a bird.</footer>
+  </main>
+  <script>
+    const drop = document.getElementById("drop");
+    const fileInput = document.getElementById("file");
+    const micBtn = document.getElementById("mic");
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const tokenRow = document.getElementById("token-row");
+    const tokenInput = document.getElementById("token");
+    const params = new URLSearchParams(location.search);
+    const stored = localStorage.getItem("animal-id-token") || params.get("token") || "";
+    if (stored) tokenInput.value = stored;
+
+    fetch("/api/health").then(r => r.json()).then(info => {
+      if (info.auth) tokenRow.classList.add("visible");
+    }).catch(() => {});
+
+    function setStatus(text) { statusEl.textContent = text || ""; }
+
+    function pct(n) { return Math.round(Number(n) * 100) + "%"; }
+
+    function render(data) {
+      const detected = Boolean(data.animal);
+      const hits = data.hits || [];
+      const raw = data.raw_top || [];
+      const rows = (hits.length ? hits : raw).map(item => {
+        const name = item.animal || item.label;
+        const score = item.score;
+        return `<li><span>${name}</span><span>${pct(score)}</span></li>`;
+      }).join("");
+      resultEl.className = detected ? "" : "none";
+      resultEl.innerHTML = `
+        <p class="animal">${detected ? data.animal : "No animal detected"}</p>
+        <p class="conf">${detected ? pct(data.confidence) : (data.message || "")}</p>
+        ${detected ? `<div class="bar"><span style="width:${Math.min(100, data.confidence * 100)}%"></span></div>` : ""}
+        <ul>${rows}</ul>
+      `;
+    }
+
+    async function sendFile(file) {
+      setStatus("Identifying…");
+      resultEl.innerHTML = "";
+      const token = tokenInput.value.trim();
+      if (token) localStorage.setItem("animal-id-token", token);
+      const body = new FormData();
+      body.append("file", file, file.name || "clip.webm");
+      if (token) body.append("token", token);
+      const headers = {};
+      if (token) headers["X-Animal-Id-Token"] = token;
+      const response = await fetch("/api/identify", { method: "POST", body, headers });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        tokenRow.classList.add("visible");
+        setStatus("This server needs an access token.");
+        return;
+      }
+      if (!response.ok) {
+        setStatus(data.detail || "Could not identify that clip.");
+        return;
+      }
+      setStatus(file.name || "Recording");
+      render(data);
+    }
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) sendFile(fileInput.files[0]);
+    });
+    ["dragenter", "dragover"].forEach(name => {
+      drop.addEventListener(name, event => { event.preventDefault(); drop.classList.add("hot"); });
+    });
+    ["dragleave", "drop"].forEach(name => {
+      drop.addEventListener(name, event => { event.preventDefault(); drop.classList.remove("hot"); });
+    });
+    drop.addEventListener("drop", event => {
+      const file = event.dataTransfer.files[0];
+      if (file) sendFile(file);
+    });
+
+    let recorder = null;
+    let chunks = [];
+    micBtn.addEventListener("click", async () => {
+      if (recorder) {
+        recorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus("This browser cannot record audio. Upload a file instead.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(
+          type => window.MediaRecorder && MediaRecorder.isTypeSupported(type)
+        );
+        chunks = [];
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+        recorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          recorder = null;
+          micBtn.textContent = "Record";
+          const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+          sendFile(new File([blob], "recording." + ext, { type: blob.type }));
+        };
+        recorder.start();
+        micBtn.textContent = "Stop";
+        setStatus("Recording… click Stop when the sound is done.");
+      } catch (err) {
+        setStatus("Microphone permission denied.");
+      }
+    });
+  </script>
+</body>
+</html>
